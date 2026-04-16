@@ -1,0 +1,43 @@
+# =============================================================================
+# EC2 Rclone Migration - Terraform Variables
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your values:
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# IMPORTANT: terraform.tfvars contains secrets — it is gitignored by default.
+# =============================================================================
+
+# AWS Region
+aws_region = "us-east-1"
+
+# EC2 Instance Type (Graviton ARM64)
+instance_type = "t4g.small"
+
+# EBS Volume Size (GB) for temporary OCR working storage
+volume_size = 30
+
+# Project name (used for resource tagging)
+project_name = "ec2-rclone-migration"
+
+# Path to SSH public key
+ssh_public_key_path = "../key/ec2-rclone.pem"
+
+# =============================================================================
+# OAuth2 Tokens — generated locally via `rclone authorize`
+# See README.md for step-by-step instructions.
+# =============================================================================
+
+# OneDrive token (from: rclone authorize "onedrive")
+onedrive_token = ""
+
+# Google Drive token (from: rclone authorize "drive")
+gdrive_token = ""
+
+# Google Photos token (from: rclone authorize "google photos" -- "CLIENT_ID" "CLIENT_SECRET")
+gphotos_token = ""
+
+# =============================================================================
+# Gemini API Key — for Pass 3 image classification
+# Get from: https://aistudio.google.com/app/apikey
+# =============================================================================
+gemini_api_key = ""

@@ -1,6 +1,8 @@
 key
 .venv
 
+.pytest_cache
+
 # Terraform
 .terraform/
 *.tfstate
@@ -8,8 +10,7 @@ key
 *.tfplan
 *.tfvars
 !*.tfvars.example
-.terraform.lock.hcl
-crash.log
+.terraform.lock.hclcrash.log
 crash.*.log
 override.tf
 override.tf.json

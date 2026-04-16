@@ -28,14 +28,17 @@ Migrating ~950 GB of files from Microsoft OneDrive to Google Drive and Google Ph
 
 ## File Structure
 
-```
+```text
 ├── .venv/                       # Python virtual environment (gitignored)
+├── README.md                    # Setup guide with step-by-step instructions
 ├── key/
-│   └── ec2-rclone.pem          # SSH key for EC2 access
+│   └── ec2-rclone.pem          # SSH key for EC2 access (gitignored)
 ├── terraform/
 │   ├── main.tf                  # EC2, VPC, security group, EBS
 │   ├── variables.tf             # Configurable parameters
-│   └── outputs.tf               # Public IP, SSH command
+│   ├── outputs.tf               # Public IP, SSH command
+│   ├── terraform.tfvars.example # Template — copy to terraform.tfvars
+│   └── terraform.tfvars         # Your secrets (gitignored)
 ├── scripts/
 │   ├── migrate.py               # Main entry point (argparse, logging)
 │   ├── patterns.py              # Shared regex patterns (English + Thai)
@@ -69,13 +72,15 @@ Migrating ~950 GB of files from Microsoft OneDrive to Google Drive and Google Ph
 Rclone uses headless OAuth2 configuration via `RCLONE_CONFIG_<REMOTE>_<KEY>` environment variables.
 
 Prerequisite workflow (run locally before `terraform apply`):
+
 1. `rclone authorize "onedrive"` → copy JSON token
 2. `rclone authorize "drive"` → copy JSON token
-3. `rclone authorize "google photos"` → copy JSON token
-4. Add tokens to `terraform.tfvars` (sensitive) or `.env` file
-5. Terraform passes tokens to EC2 as environment variables
+3. `rclone authorize "google photos" -- "CLIENT_ID" "CLIENT_SECRET"` → copy JSON token
+4. `cp terraform/terraform.tfvars.example terraform/terraform.tfvars`
+5. Paste tokens into `terraform.tfvars`
+6. Terraform passes tokens to EC2 as environment variables
 
-No interactive `rclone config` is needed on the EC2 instance.
+No interactive `rclone config` is needed on the EC2 instance. See `README.md` for full details including Google Cloud Console setup for Photos API.
 
 ## Classification Patterns
 
@@ -108,5 +113,6 @@ Thai keywords: สลิป, โอนเงิน, ใบเสร็จ, ธ�
 
 ## Spec Reference
 
+- README: #[[file:README.md]]
 - Requirements: #[[file:.kiro/specs/ec2-rclone-migration/requirements.md]]
 - Design: #[[file:.kiro/specs/ec2-rclone-migration/design.md]]

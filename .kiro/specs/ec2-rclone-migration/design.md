@@ -10,6 +10,62 @@ This design describes the architecture for migrating ~950 GB of files from Micro
 
 The migration is a one-time operation: generate OAuth2 tokens locally, provision infrastructure with tokens passed as environment variables, execute the unattended migration, then destroy all resources.
 
+## Prerequisite Workflow (Local Setup)
+
+Before provisioning EC2, the user must complete these steps on their local machine. See `README.md` for detailed instructions.
+
+### Step 1: Install Local Tools
+
+- Install [rclone](https://rclone.org/install/) (for token generation and pre-scan)
+- Install [Terraform](https://developer.hashicorp.com/terraform/install)
+- Install Python 3.11+ (for pre-scan script)
+- Configure AWS CLI (`aws configure`)
+
+### Step 2: Generate OAuth2 Tokens
+
+```bash
+# OneDrive — opens browser, sign in to Microsoft, approve access
+rclone authorize "onedrive"
+
+# Google Drive — opens browser, sign in to Google, approve access
+rclone authorize "drive"
+
+# Google Photos — requires OAuth2 client credentials from Google Cloud Console
+rclone authorize "google photos" -- "YOUR_CLIENT_ID" "YOUR_CLIENT_SECRET"
+```
+
+Each command outputs a JSON token. Copy each one.
+
+### Step 3: Configure Secrets
+
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars — paste tokens and Gemini API key
+```
+
+### Step 4: (Optional) Run Pre-Scan
+
+```bash
+rclone lsjson --recursive onedrive: > onedrive_files.json
+source .venv/bin/activate
+python scripts/prescan.py onedrive_files.json --save-photos
+```
+
+### Step 5: Provision and Migrate
+
+```bash
+cd terraform
+terraform init && terraform plan && terraform apply
+# SSH in and run migration (or it starts automatically via user data)
+```
+
+### Step 6: Cleanup
+
+```bash
+terraform destroy
+```
+
 ## Architecture
 
 ```mermaid

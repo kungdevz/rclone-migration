@@ -1,0 +1,5 @@
+pytesseract
+Pillow
+pillow-heif
+google-generativeai
+exifread
